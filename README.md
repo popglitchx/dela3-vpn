@@ -27,6 +27,10 @@ and can route your whole computer through the VPN with TUN mode.
   window keeps Dela3 VPN in the tray.
 - **Signed auto-updates** from GitHub releases, verified by the core.
 
+<p align="center">
+  <img src="docs/screenshots/locations.png" alt="Dela3 VPN Locations page with countries sorted by ping" width="720">
+</p>
+
 ## Installation
 
 ### Linux

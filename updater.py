@@ -120,9 +120,17 @@ def _friendly_error(exc: Exception | None) -> str:
 
 
 def release_download_url(info: dict) -> str:
-    """Where a manual download of this release's files starts."""
+    """Where a manual download of this release's files starts.
+
+    Builds whose core cannot self-update open this in the browser, so point
+    at the release page (which lists every asset), never at a bare folder URL.
+    """
+    info = info or {}
+    for key in ("url", "page"):
+        if info.get(key):
+            return str(info[key])
     v = info.get("version") or ""
-    return download_url(v)
+    return release_url(v) if v else RELEASES_PAGE
 
 
 def platform_asset_names(version: str) -> list[str]:
