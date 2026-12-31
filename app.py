@@ -70,6 +70,121 @@ def tun_error_text(tun) -> str:
 def compact_bytes(n) -> str:
     """Bytes without the space before the unit, for tight stat columns."""
     return fmt_bytes(n).replace(" ", "")
+
+
+# -- location sorting ------------------------------------------------------
+LOCATION_SORTS = [
+    ("ping", "Lowest ping", "network-wireless-symbolic"),
+    ("name", "Name (A-Z)", "view-sort-ascending-symbolic"),
+    ("default", "Default order", "view-list-symbolic"),
+]
+LOCATION_SORT_LABELS = {key: label for key, label, _icon in LOCATION_SORTS}
+
+
+def location_sort_mode(value) -> str:
+    return value if value in LOCATION_SORT_LABELS else "ping"
+
+
+def sort_locations(locations, mode: str):
+    """Return locations in display order.
+
+    ping:    Automatic/Recommended pinned first, then measured delays with
+             the lowest on top (ties keep server order), then locations that
+             have not been measured yet
+    name:    Automatic/Recommended first, then A-Z by country name
+    default: the order the core sent them in
+    """
+    items = list(locations or [])
+    mode = location_sort_mode(mode)
+
+    def is_rec(loc):
+        return bool(loc.get("recommended")) or (loc.get("code") or "").upper() == "REC"
+
+    if mode == "ping":
+        def key(pair):
+            idx, loc = pair
+            # Automatic (Recommended) stays pinned above the countries; the
+            # countries themselves put the lowest delay on top, and countries
+            # without a measurement yet follow in the core's order.
+            if is_rec(loc):
+                return (0, 0, idx, 0)
+            ping = loc.get("ping_ms")
+            try:
+                ping = int(ping) if ping is not None else None
+            except (TypeError, ValueError):
+                ping = None
+            if ping is not None and ping > 0:
+                return (1, ping, idx, 0)
+            return (2, 0, idx, 0)
+        return [loc for _i, loc in sorted(enumerate(items), key=key)]
+    if mode == "name":
+        def key(pair):
+            idx, loc = pair
+            if is_rec(loc):
+                return (0, "", idx)
+            name = (loc.get("name") or loc.get("code") or "").casefold()
+            return (1, name, idx)
+        return [loc for _i, loc in sorted(enumerate(items), key=key)]
+    return items
+
+
+class SortMenuButton(Gtk.MenuButton):
+    """Small sort icon button with a popover to pick the location order."""
+
+    def __init__(self, mode: str, on_change, tooltip_prefix: str = "Sort locations"):
+        super().__init__(icon_name="view-sort-descending-symbolic",
+                         tooltip_text=tooltip_prefix, css_classes=["flat", "sort-btn"])
+        self._on_change = on_change
+        self._mode = location_sort_mode(mode)
+        self._prefix = tooltip_prefix
+        self._checks = {}
+        pop = Gtk.Popover()
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        box.set_margin_top(6)
+        box.set_margin_bottom(6)
+        box.set_margin_start(6)
+        box.set_margin_end(6)
+        for key, label, icon_name in LOCATION_SORTS:
+            btn = Gtk.Button(css_classes=["flat", "sort-option"])
+            content = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+            icon = Gtk.Image.new_from_icon_name(icon_name)
+            icon.set_pixel_size(14)
+            lbl = Gtk.Label(label=label, halign=Gtk.Align.START, hexpand=True, xalign=0.0)
+            check = Gtk.Image.new_from_icon_name("object-select-symbolic")
+            check.add_css_class("accent")
+            check.set_visible(key == self._mode)
+            content.append(icon)
+            content.append(lbl)
+            content.append(check)
+            btn.set_child(content)
+            btn.connect("clicked", self._choose, key)
+            box.append(btn)
+            self._checks[key] = check
+        pop.set_child(box)
+        self.set_popover(pop)
+        self._update_tooltip()
+
+    def get_mode(self) -> str:
+        return self._mode
+
+    def set_mode(self, mode: str):
+        self._mode = location_sort_mode(mode)
+        for key, check in self._checks.items():
+            check.set_visible(key == self._mode)
+        self._update_tooltip()
+
+    def _update_tooltip(self):
+        self.set_tooltip_text(f"{self._prefix}: {LOCATION_SORT_LABELS[self._mode]}")
+
+    def _choose(self, _btn, mode: str):
+        self.set_mode(mode)
+        pop = self.get_popover()
+        if pop is not None:
+            pop.popdown()
+        if callable(self._on_change):
+            self._on_change(mode)
+
+
 NAV_ITEMS = [
     ("home", "Home", "go-home-symbolic"),
     ("locations", "Locations", "mark-location-symbolic"),
@@ -373,14 +488,20 @@ class HomePage:
         top.append(self.connect_btn)
         panel.append(top)
 
-        self.search = Gtk.SearchEntry(placeholder_text="Search countries")
+        search_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6,
+                             css_classes=["search-row"])
+        search_row.set_margin_start(12)
+        search_row.set_margin_end(12)
+        search_row.set_margin_top(4)
+        search_row.set_margin_bottom(4)
+        self.search = Gtk.SearchEntry(placeholder_text="Search countries", hexpand=True)
         self.search.add_css_class("panel-search")
-        self.search.set_margin_start(12)
-        self.search.set_margin_end(12)
-        self.search.set_margin_top(4)
-        self.search.set_margin_bottom(4)
         self.search.connect("search-changed", lambda *_: self._rebuild_locations())
-        panel.append(self.search)
+        search_row.append(self.search)
+        self.sort_btn = SortMenuButton(location_sort_mode(self.app.prefs.get("location_sort")),
+                                       self._on_sort_changed)
+        search_row.append(self.sort_btn)
+        panel.append(search_row)
 
         scrolled = Gtk.ScrolledWindow(vexpand=True, hexpand=True)
         scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
@@ -571,6 +692,7 @@ class HomePage:
         items = list(self._locations or [])
         if not any((l.get("code") or "").upper() == "REC" for l in items):
             items.insert(0, {"code": "REC", "name": "Recommended", "recommended": True})
+        items = sort_locations(items, self.app.prefs.get("location_sort"))
         for loc in items:
             code = (loc.get("code") or "").upper()
             if not code:
@@ -593,7 +715,7 @@ class HomePage:
                                  ellipsize=Pango.EllipsizeMode.END)
             content.append(name_lbl)
             ping = loc.get("ping_ms")
-            if ping:
+            if ping and code != "REC" and not loc.get("recommended"):
                 css = "ping-good" if ping <= 150 else ("ping-mid" if ping <= 300 else "ping-bad")
                 ping_lbl = Gtk.Label(label=f"{ping} ms", css_classes=["loc-ping", css], valign=Gtk.Align.CENTER)
                 content.append(ping_lbl)
@@ -610,6 +732,13 @@ class HomePage:
             self.loc_list.append(row)
             self._loc_rows[code] = row
         self._refresh_list_visuals()
+
+    def _on_sort_changed(self, mode):
+        self.app.prefs.set("location_sort", mode)
+        self._rebuild_locations()
+        loc_page = self.app._pages.get("locations")
+        if loc_page is not None:
+            loc_page.set_sort_mode(mode)
 
     def _on_row_enter(self, code):
         # Glide the map to the hovered country; Recommended keeps the selection.
@@ -1108,9 +1237,15 @@ class LocationsPage:
         box.set_margin_end(24)
         clamp.set_child(box)
 
-        self.search = Gtk.SearchEntry(placeholder_text="Search countries")
+        self.sort_mode = location_sort_mode(self.app.prefs.get("location_sort"))
+        search_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6,
+                             css_classes=["search-row"])
+        self.search = Gtk.SearchEntry(placeholder_text="Search countries", hexpand=True)
         self.search.connect("search-changed", lambda *_: self._rebuild())
-        box.append(self.search)
+        search_row.append(self.search)
+        self.sort_btn = SortMenuButton(self.sort_mode, self._on_sort_changed)
+        search_row.append(self.sort_btn)
+        box.append(search_row)
 
         self.listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE, css_classes=["loc-list"])
         self.listbox.add_css_class("list-card")
@@ -1136,6 +1271,20 @@ class LocationsPage:
         for code, row in getattr(self, "_rows", {}).items():
             row.check.set_visible(self._is_chosen(code))
 
+    def set_sort_mode(self, mode):
+        self.sort_mode = location_sort_mode(mode)
+        self.sort_btn.set_mode(self.sort_mode)
+        self._rebuild()
+
+    def _on_sort_changed(self, mode):
+        self.sort_mode = location_sort_mode(mode)
+        self.app.prefs.set("location_sort", self.sort_mode)
+        self._rebuild()
+        home = self.app._pages.get("home")
+        if home is not None:
+            home.sort_btn.set_mode(self.sort_mode)
+            home._rebuild_locations()
+
     def _is_chosen(self, code):
         c = self.chosen.upper()
         if code == "REC":
@@ -1147,7 +1296,7 @@ class LocationsPage:
         self._rows = {}
         needle = self.search.get_text().strip().lower()
         shown = 0
-        for loc in self.locations:
+        for loc in sort_locations(self.locations, self.sort_mode):
             code = loc.get("code", "").upper()
             name = "Automatic (Recommended)" if loc.get("recommended") or code == "REC" else (loc.get("name") or code)
             server = loc.get("server") or ""
@@ -1173,8 +1322,14 @@ class LocationsPage:
             text.append(sub_lbl)
             content.append(text)
 
+            is_rec = bool(loc.get("recommended")) or code == "REC"
             ping = loc.get("ping_ms")
-            if ping:
+            # Automatic has no single server of its own (Mozilla picks one),
+            # so a raw delay there is misleading next to the country delays.
+            ping_lbl = None
+            if is_rec:
+                pass
+            elif ping:
                 css = "ping-good" if ping <= 150 else ("ping-mid" if ping <= 300 else "ping-bad")
                 ping_lbl = Gtk.Label(label=f"{ping} ms", css_classes=[css], valign=Gtk.Align.CENTER)
             elif loc.get("ping_error"):
@@ -1182,7 +1337,8 @@ class LocationsPage:
                                      tooltip_text=str(loc.get("ping_error")))
             else:
                 ping_lbl = Gtk.Label(label="-", css_classes=["ping-none"], valign=Gtk.Align.CENTER)
-            content.append(ping_lbl)
+            if ping_lbl is not None:
+                content.append(ping_lbl)
 
             check = Gtk.Image.new_from_icon_name("object-select-symbolic")
             check.add_css_class("accent")
@@ -1236,9 +1392,10 @@ class LocationsPage:
             self.busy = False
             self.ping_btn.set_sensitive(True)
             self.ping_label.set_label("Test delays")
-            answered = [l for l in (result or {}).get("locations", []) if l.get("ping_ms")]
+            answered = [l for l in (result or {}).get("locations", [])
+                        if l.get("ping_ms") and not (l.get("recommended") or (l.get("code") or "").upper() == "REC")]
             if answered:
-                best = answered[0]
+                best = min(answered, key=lambda l: l.get("ping_ms") or 0)
                 self.app.toast(f"{len(answered)} of {len(codes)} answered · fastest: {best.get('name')} ({best.get('ping_ms')} ms)")
             else:
                 self.app.toast("No location answered")

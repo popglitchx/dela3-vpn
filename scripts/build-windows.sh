@@ -63,22 +63,36 @@ else
 fi
 
 # ---- Python app (PyInstaller onedir) -------------------------------------
+# PyInstaller resolves --add-data and --icon relative to the spec folder
+# (--specpath), not the current folder, and MSYS2's native Python wants
+# Windows-style drive paths. cygpath -m gives D:/... on Windows; on a plain
+# Linux test run it is missing and the absolute POSIX path is used as is.
+winpath() {
+    if command -v cygpath >/dev/null 2>&1; then
+        cygpath -m "$1"
+    else
+        printf '%s\n' "$1"
+    fi
+}
+wroot="$(winpath "$root")"
+wwork="$(winpath "$work")"
 pyi_args=(
     --noconfirm --clean --windowed
     --name dela3-vpn
-    --icon icons/io.github.dela3.Dela3Vpn.ico
-    --distpath "$work/dist"
-    --workpath "$work/build"
-    --specpath "$work"
-    --add-data "style.css;."
-    --add-data "flags;flags"
-    --add-data "icons;icons"
-    --add-data "sounds;sounds"
+    --icon "$wroot/icons/io.github.dela3.Dela3Vpn.ico"
+    --distpath "$wwork/dist"
+    --workpath "$wwork/build"
+    --specpath "$wwork"
+    --paths "$wroot"
+    --add-data "$wroot/style.css;."
+    --add-data "$wroot/flags;flags"
+    --add-data "$wroot/icons;icons"
+    --add-data "$wroot/sounds;sounds"
     --hidden-import pystray._win32
     --collect-submodules pystray
     --exclude-module tkinter
     --exclude-module numpy
-    app.py
+    "$wroot/app.py"
 )
 python -m PyInstaller "${pyi_args[@]}"
 

@@ -1,0 +1,23 @@
+#!/bin/sh
+# Enforces the readable commit format described in AGENTS.md.
+# Use ./scripts/commit.sh to write a commit in this format automatically.
+# Bypass once with: git commit --no-verify
+msg_file="$1"
+[ -s "$msg_file" ] || exit 0
+first="$(sed -n '1p' "$msg_file")"
+case "$first" in
+    Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+types="feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert"
+if ! printf '%s\n' "$first" | grep -Eq "^($types)(\([a-z0-9_./-]+\))?!?: .+"; then
+    echo "commit-msg: subject must start with a type flag, e.g." >&2
+    echo "  feat(locations): sort by ping and pin Recommended first" >&2
+    echo "Use ./scripts/commit.sh -t feat -s locations -m \"...\" -b \"...\"" >&2
+    exit 1
+fi
+if ! grep -q '^What changed:' "$msg_file"; then
+    echo "commit-msg: add a 'What changed:' section listing the changes" >&2
+    echo "Use ./scripts/commit.sh to generate it automatically." >&2
+    exit 1
+fi
+exit 0

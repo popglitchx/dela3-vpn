@@ -110,7 +110,21 @@ jobs:
           version = sys.argv[1]
           text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
           m = re.search(rf"^## \[{re.escape(version)}\].*?$(.*?)(?=^## \[|\Z)", text, re.M | re.S)
-          print(m.group(1).strip() if m else f"Dela3 VPN {version}")
+          changed = m.group(1).strip() if m else f"Dela3 VPN {version}"
+          print("## What's changed\n")
+          print(changed)
+          print("\n## Install\n")
+          print("### Linux\n")
+          print("```bash")
+          print("curl -fsSL https://raw.githubusercontent.com/popglitchx/dela3-vpn/main/install.sh | bash")
+          print("```\n")
+          print("Updates the app in place and keeps accounts and settings.\n")
+          print("### Windows\n")
+          print(f"Download `Dela3-VPN-{version}-Windows-x64.zip`, extract the `dela3-vpn` folder and run `dela3-vpn.exe`.\n")
+          print("## Release files\n")
+          print("- `Dela3-VPN-" + version + "-Linux-amd64.tar.gz`, `Dela3-VPN-" + version + "-Linux-arm64.tar.gz` and `Dela3-VPN-" + version + "-Windows-x64.zip`: versioned packages.")
+          print("- `Dela3-VPN-Linux-amd64.tar.gz`, `Dela3-VPN-Linux-arm64.tar.gz` and `Dela3-VPN-Windows-x64.zip`: fixed names used by the built-in auto-updater.")
+          print("- `SHA256SUMS.txt` and `SHA256SUMS.txt.sig`: checksums and their Ed25519 signature, checked by the core before installing an update.")
           PY
           mapfile -t files < <(find release -maxdepth 1 -type f -printf '%f\n' | sort)
           args=()

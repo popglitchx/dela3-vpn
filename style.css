@@ -138,6 +138,31 @@ entry.panel-search {
   box-shadow: none;
 }
 
+.search-row {
+  padding: 0;
+}
+
+button.sort-btn {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 9px;
+  background-color: #1a1c2e;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+}
+
+button.sort-btn:hover {
+  background-color: #23263c;
+}
+
+button.sort-btn popover button.sort-option {
+  padding: 7px 10px;
+  min-height: 30px;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
 .panel-scroll {
   background: transparent;
 }

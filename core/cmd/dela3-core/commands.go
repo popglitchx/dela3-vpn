@@ -311,7 +311,7 @@ func interactiveSignIn() (*fxa.TokenResponse, string, string) {
 
 // accountTransferGuide explains signing in with the app's browser page
 // and moving the account to a device without one.
-const accountTransferGuide = "https://github.com/dela3/dela3-vpn/blob/main/docs/BROWSER-SIGNIN.md"
+const accountTransferGuide = "https://github.com/popglitchx/dela3-vpn/blob/main/README.md"
 
 // printBlockedHint suggests the app's browser sign-in when Fastly's bot
 // check keeps refusing the terminal one.

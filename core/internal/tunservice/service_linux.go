@@ -19,7 +19,7 @@ const unitName = tunapi.ServiceName + ".service"
 // good (stopForGood).
 const unit = `[Unit]
 Description=Dela3 VPN TUN
-Documentation=https://github.com/dela3/dela3-vpn
+Documentation=https://github.com/popglitchx/dela3-vpn
 After=network.target
 
 [Service]
