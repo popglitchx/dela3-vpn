@@ -1,0 +1,25 @@
+[Desktop Entry]
+Type=Application
+Name=Dela3 VPN
+GenericName=VPN Client
+Comment=Fast whole-computer VPN client with a local SOCKS5/HTTP proxy
+Exec=dela3-vpn %U
+Icon=io.github.dela3.Dela3Vpn
+Terminal=false
+Categories=Network;
+Keywords=vpn;proxy;dela3;tunnel;socks5;
+StartupNotify=true
+StartupWMClass=io.github.dela3.Dela3Vpn
+Actions=QuickConnect;Disconnect;Settings;
+
+[Desktop Action QuickConnect]
+Name=Quick Connect
+Exec=dela3-vpn --quick-connect
+
+[Desktop Action Disconnect]
+Name=Disconnect
+Exec=dela3-vpn --disconnect
+
+[Desktop Action Settings]
+Name=Settings
+Exec=dela3-vpn --settings

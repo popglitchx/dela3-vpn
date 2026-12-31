@@ -1,0 +1,118 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - name: Check Python syntax
+        run: python3 -m py_compile app.py api.py journey.py place.py sounds.py tray.py updater.py worldmap.py
+      - name: Build
+        env:
+          DELA3_VPN_SIGNING_KEY: ${{ secrets.DELA3_VPN_SIGNING_KEY }}
+        run: bash ./scripts/build-linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/Dela3-VPN-*-Linux-*.tar.gz
+          if-no-files-found: error
+          retention-days: 3
+
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            zip
+            mingw-w64-ucrt-x86_64-go
+            mingw-w64-ucrt-x86_64-gtk4
+            mingw-w64-ucrt-x86_64-libadwaita
+            mingw-w64-ucrt-x86_64-python-gobject
+            mingw-w64-ucrt-x86_64-python-cairo
+            mingw-w64-ucrt-x86_64-python-pillow
+            mingw-w64-ucrt-x86_64-python-pip
+            mingw-w64-ucrt-x86_64-pyinstaller
+      - name: Install pystray
+        run: python -m pip install --no-cache-dir pystray
+      - name: Build
+        env:
+          DELA3_VPN_SIGNING_KEY: ${{ secrets.DELA3_VPN_SIGNING_KEY }}
+        run: bash ./scripts/build-windows.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/Dela3-VPN-*-Windows-x64.zip
+          if-no-files-found: error
+          retention-days: 3
+
+  release:
+    needs: [linux, windows]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Checksums and signature
+        env:
+          DELA3_VPN_SIGNING_KEY: ${{ secrets.DELA3_VPN_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          if [ -z "${DELA3_VPN_SIGNING_KEY:-}" ]; then
+            echo "::error::DELA3_VPN_SIGNING_KEY secret is not set"
+            exit 1
+          fi
+          cd release
+          sha256sum Dela3-VPN-*-Linux-*.tar.gz Dela3-VPN-*-Windows-x64.zip > SHA256SUMS.txt
+          printf '# Dela3 VPN version: %s\n' "$version" >> SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          (cd ../core && go run ./tools/sign ../release/SHA256SUMS.txt)
+          ls -la
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          python3 - "$version" > notes.md <<'PY'
+          import pathlib
+          import re
+          import sys
+
+          version = sys.argv[1]
+          text = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          m = re.search(rf"^## \[{re.escape(version)}\].*?$(.*?)(?=^## \[|\Z)", text, re.M | re.S)
+          print(m.group(1).strip() if m else f"Dela3 VPN {version}")
+          PY
+          mapfile -t files < <(find release -maxdepth 1 -type f -printf '%f\n' | sort)
+          args=()
+          for f in "${files[@]}"; do args+=("release/$f"); done
+          gh release create "$tag" "${args[@]}" --title "Dela3 VPN $tag" --notes-file notes.md --verify-tag

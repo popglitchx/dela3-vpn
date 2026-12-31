@@ -1,0 +1,26 @@
+# Build output
+dist/
+build/
+bin/
+*.part
+*.pyc
+
+# Python caches
+__pycache__/
+*.pyo
+.pytest_cache/
+
+# Local app data (accounts, tokens, logs)
+user-data/
+portable
+
+# Signing keys must never be committed
+*.signing-key
+update-signing.key
+*.pem
+
+# Editors and OS files
+.DS_Store
+.idea/
+.vscode/
+*.swp

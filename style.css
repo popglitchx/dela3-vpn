@@ -1,0 +1,686 @@
+/* Dela3 VPN: dark, map-first Proton-inspired theme */
+
+@define-color accent_bg_color #675bf5;
+@define-color accent_color #a49cff;
+@define-color accent_fg_color #ffffff;
+
+window.app-window {
+  background-color: #0b0c15;
+  color: #f1f2fb;
+}
+
+/* ---- left icon rail -------------------------------------------------- */
+.rail {
+  background-color: #0f101b;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.rail .nav-list,
+.nav-list {
+  background: transparent;
+}
+
+.rail-row {
+  margin: 2px 9px;
+  padding: 0;
+  border-radius: 12px;
+  color: rgba(226, 228, 248, 0.60);
+  min-height: 0;
+}
+
+.rail-row:hover {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: rgba(240, 241, 255, 0.9);
+}
+
+.rail-row:selected {
+  background-color: rgba(109, 94, 252, 0.22);
+  color: #d6d1ff;
+}
+
+.rail-row-content {
+  padding: 8px 2px 7px 2px;
+  min-width: 48px;
+}
+
+.rail-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.brand-icon {
+  color: #ffffff;
+}
+
+/* ---- home: top bar, left panel, map ---------------------------------- */
+headerbar.home-header {
+  background: #0e0f1a;
+  box-shadow: none;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  min-height: 40px;
+}
+
+.topbar-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #e9eaff;
+}
+
+.panel {
+  background-color: #12131f;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.protect-title {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #f3f3fb;
+}
+
+.protect-sub {
+  font-size: 11px;
+  color: #8f92ad;
+}
+
+button.quick-connect {
+  margin-top: 10px;
+  min-height: 38px;
+  border-radius: 9px;
+  border: none;
+  background-image: linear-gradient(135deg, #6f60e8 0%, #5545d2 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13.5px;
+  box-shadow: 0 4px 14px rgba(78, 62, 200, 0.22);
+}
+
+button.quick-connect:hover {
+  background-image: linear-gradient(135deg, #7b6df0 0%, #6051dc 100%);
+}
+
+button.quick-connect:active {
+  background-image: linear-gradient(135deg, #6253da 0%, #4b3cc4 100%);
+}
+
+button.quick-connect.connected {
+  background-image: none;
+  background-color: #232438;
+  border: 1px solid rgba(160, 150, 255, 0.28);
+  color: #e8e5ff;
+  box-shadow: none;
+}
+
+button.quick-connect.connected:hover {
+  background-color: #2c2d45;
+}
+
+button.quick-connect.connecting {
+  background-image: none;
+  background-color: #2a2942;
+  border: 1px solid rgba(255, 200, 87, 0.5);
+  color: #ffe2a3;
+  box-shadow: none;
+}
+
+button.quick-connect.error {
+  background-image: linear-gradient(135deg, #c94a5e 0%, #a53350 100%);
+  box-shadow: none;
+}
+
+entry.panel-search {
+  background-color: #1a1c2e;
+  border-radius: 9px;
+  min-height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: none;
+}
+
+.panel-scroll {
+  background: transparent;
+}
+
+.loc-list {
+  background: transparent;
+}
+
+.loc-list > row {
+  margin: 0 6px;
+  padding: 0;
+  border-radius: 9px;
+  background: transparent;
+  min-height: 0;
+}
+
+.loc-row:hover {
+  background-color: rgba(255, 255, 255, 0.055);
+}
+
+.loc-row.chosen {
+  background-color: rgba(109, 94, 252, 0.14);
+}
+
+.loc-row-content {
+  padding: 7px 8px 7px 9px;
+  min-height: 20px;
+}
+
+.flag-small {
+  font-size: 17px;
+}
+
+.loc-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e8e9f5;
+}
+
+.loc-row.chosen .loc-name {
+  color: #f1efff;
+  font-weight: 700;
+}
+
+.loc-ping {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.panel-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 8px;
+}
+
+.account-line {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #c9cbe4;
+}
+
+.acct-sub {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #8f7dff;
+}
+
+button.panel-action {
+  min-height: 32px;
+  min-width: 32px;
+  padding: 0;
+  border-radius: 9px;
+  background-color: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: #b9bcd8;
+  box-shadow: none;
+}
+
+button.panel-action:hover {
+  background-color: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+}
+
+/* map overlay */
+.map-area {
+  background-color: #0b0c15;
+}
+
+.state-tab {
+  padding: 4px 18px 5px 18px;
+  border-radius: 0 0 12px 12px;
+}
+
+.state-tab label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.state-tab.on {
+  background-color: #5b4bf0;
+  color: #ffffff;
+  box-shadow: 0 6px 22px rgba(91, 75, 240, 0.45);
+}
+
+.state-tab.busy {
+  background-color: #3a3352;
+  color: #ffd98a;
+}
+
+.state-tab.err {
+  background-color: #6b2233;
+  color: #ff9aa8;
+}
+
+.state-tab.off {
+  background-color: #1c1d2e;
+  color: #a9acc9;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: none;
+}
+
+.state-tab.warn {
+  background-color: #3a2e1c;
+  color: #ffc857;
+}
+
+.map-tools {
+  background-color: rgba(17, 19, 33, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 9px;
+  padding: 2px;
+}
+
+button.map-tool-btn {
+  min-width: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 7px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: #b9bcd8;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+button.map-tool-btn:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+}
+
+button.map-tool-btn:disabled {
+  color: #55597a;
+}
+
+.conn-card {
+  background-color: rgba(18, 20, 36, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 13px;
+  padding: 10px 13px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+.conn-flag {
+  font-size: 30px;
+}
+
+.conn-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.conn-sub {
+  font-size: 12px;
+  color: #9296b3;
+}
+
+button.conn-action {
+  border-radius: 9px;
+  padding: 8px 18px;
+  font-weight: 800;
+  font-size: 13px;
+  border: none;
+  background-image: linear-gradient(135deg, #7b66ff 0%, #5a49f0 100%);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+button.conn-action:hover {
+  background-image: linear-gradient(135deg, #8875ff 0%, #6656ff 100%);
+}
+
+button.conn-action.connected {
+  background-image: none;
+  background-color: #2a2a44;
+  border: 1px solid rgba(160, 150, 255, 0.35);
+  color: #e8e5ff;
+}
+
+button.conn-action.connecting {
+  background-image: none;
+  background-color: #2a2a44;
+  border: 1px solid rgba(255, 200, 87, 0.45);
+  color: #ffe2a3;
+}
+
+button.conn-action.error {
+  background-image: none;
+  background-color: #55212e;
+  color: #ffb0ba;
+}
+
+.stats-strip {
+  background-color: rgba(14, 16, 29, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  padding: 7px 0;
+}
+
+.stat-col {
+  padding: 1px 9px;
+  border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.stat-col:first-child {
+  border-left: none;
+}
+
+.stat-caption {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #6f7392;
+}
+
+.stat-value {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #f1f2fb;
+}
+
+.stat-value.stat-down {
+  color: #7fe6c6;
+}
+
+.stat-value.stat-up {
+  color: #ff9bb8;
+}
+
+.stat-sub {
+  font-size: 10px;
+  color: #8f92ad;
+}
+
+/* ---- other pages ----------------------------------------------------- */
+headerbar.page-header {
+  background: #0e0f1a;
+  box-shadow: none;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.page-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #e9eaff;
+}
+
+.card {
+  background-color: #141524;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 16px;
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: #9898b4;
+}
+
+.card-value {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.card-sub {
+  font-size: 12px;
+  color: #9898b4;
+}
+
+.list-card {
+  background-color: #12131f;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 4px;
+}
+
+.loc-selected {
+  font-weight: 700;
+}
+
+.ping-good {
+  color: #45d483;
+  font-weight: 700;
+}
+
+.ping-mid {
+  color: #ffc857;
+  font-weight: 700;
+}
+
+.ping-bad {
+  color: #ff6b6b;
+  font-weight: 700;
+}
+
+.ping-none {
+  color: #75758c;
+}
+
+.dim {
+  color: #9898b4;
+}
+
+.mono {
+  font-family: monospace;
+}
+
+/* ---- accounts ------------------------------------------------------- */
+.badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #b3b3ca;
+}
+
+.badge.active {
+  background-color: rgba(69, 212, 131, 0.18);
+  color: #6fe3a1;
+}
+
+.badge.warn {
+  background-color: rgba(255, 200, 87, 0.16);
+  color: #ffd479;
+}
+
+.error-label {
+  color: #ff8080;
+  font-size: 13px;
+}
+
+quota-bar > trough {
+  min-height: 6px;
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+quota-bar > trough > progress {
+  min-height: 6px;
+  border-radius: 9999px;
+  background-image: linear-gradient(90deg, #6a5cff, #3d8bff);
+}
+
+/* ---- logs ----------------------------------------------------------- */
+textview.log-view {
+  background: transparent;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+textview.log-view text {
+  background: transparent;
+}
+
+.conn-row {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.route-vpn {
+  color: #45d483;
+  font-weight: 700;
+}
+
+.route-direct {
+  color: #8ab4ff;
+  font-weight: 700;
+}
+
+.route-failed,
+.route-blocked {
+  color: #ff7b7b;
+  font-weight: 700;
+}
+
+.tab-bar {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+}
+
+/* ---- about ---------------------------------------------------------- */
+.about-icon {
+  color: #7d72ff;
+}
+
+.about-title {
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.about-sub {
+  font-size: 13px;
+  color: #9898b4;
+}
+
+/* ---- settings: connection mode & proxy rows -------------------------- */
+.settings-mode-row {
+  font-weight: 700;
+}
+
+switch:checked {
+  background-color: #675bf5;
+}
+
+/* ---- flags ---------------------------------------------------------- */
+.flag-img {
+  border-radius: 4px;
+}
+
+.flag-fallback {
+  background-color: rgba(103, 91, 245, 0.20);
+  border-radius: 5px;
+  color: #b9b2ff;
+}
+
+.settings-flag {
+  margin-right: 2px;
+}
+
+/* ---- rail menu ------------------------------------------------------- */
+button.rail-menu-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  color: #b9bcd8;
+  box-shadow: none;
+}
+
+button.rail-menu-btn:hover {
+  background-color: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+}
+
+/* ---- toast notifications, dialogs, popovers -------------------------- */
+toast {
+  background-color: #1b1d33;
+  color: #f1f2fb;
+  border: 1px solid rgba(160, 150, 255, 0.24);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+toast button {
+  color: #b9b2ff;
+}
+
+dialog,
+window.dialog,
+window.messagedialog,
+alertdialog,
+.app-dialog {
+  background-color: #12131f;
+  color: #f1f2fb;
+}
+
+dialog headerbar,
+window.dialog headerbar,
+.app-dialog headerbar {
+  background: #0e0f1a;
+  box-shadow: none;
+}
+
+popover > contents {
+  background-color: #15172a;
+  color: #e8e9f8;
+}
+
+popover.menu > contents {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
+preferencespage {
+  background: transparent;
+}
+
+window.app-window scrolledwindow,
+window.app-window viewport {
+  background: transparent;
+}
+
+/* clear disconnect action in the side panel */
+button.quick-connect.connected {
+  background-image: none;
+  background-color: rgba(201, 74, 94, 0.16);
+  border: 1px solid rgba(255, 122, 142, 0.42);
+  color: #ffd9e0;
+  box-shadow: none;
+}
+
+button.quick-connect.connected:hover {
+  background-color: rgba(201, 74, 94, 0.26);
+  border-color: rgba(255, 140, 158, 0.58);
+}
+
+
+/* Home traffic footer */
+.traffic-label {
+  color: #8d8fa8;
+  font-size: 11.5px;
+}
+
+.traffic-value {
+  color: #ececf8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.traffic-sub {
+  color: #7e8098;
+  font-size: 11px;
+}
+
+.traffic-graph-cap {
+  color: #9a9cb5;
+  font-size: 9.5px;
+  font-weight: 700;
+}

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Launcher for Dela3 VPN from a source checkout.
+DIR="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
+exec python3 -u "$DIR/app.py" "$@"

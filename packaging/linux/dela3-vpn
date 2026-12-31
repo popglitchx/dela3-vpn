@@ -1,0 +1,17 @@
+#!/bin/sh
+# Dela3 VPN launcher for the release folder (and the desktop entry).
+# Runs app.py from the folder this script really lives in, so a symlink in
+# ~/.local/bin or /usr/local/bin works and the core's self-updater can start
+# this file again after installing a new version.
+self="$0"
+if command -v readlink >/dev/null 2>&1; then
+    resolved="$(readlink -f -- "$self" 2>/dev/null || true)"
+    [ -n "$resolved" ] && self="$resolved"
+fi
+DIR="$(CDPATH= cd -- "$(dirname -- "$self")" && pwd)"
+if ! command -v python3 >/dev/null 2>&1; then
+    echo "Dela3 VPN needs Python 3 (python3) and the GTK 4 / libadwaita bindings." >&2
+    echo "On Debian/Ubuntu: sudo apt install python3 python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 python3-cairo" >&2
+    exit 1
+fi
+exec python3 -u "$DIR/app.py" "$@"
