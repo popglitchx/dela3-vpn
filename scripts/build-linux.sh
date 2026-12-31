@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Builds Dela3 VPN for Linux (amd64 or arm64, this machine's processor) into
-# dist/:
+# Builds Dela3 VPN for Linux (amd64 or arm64, this machine's processor by
+# default, or set ARCH=arm64 to cross-compile the Go binaries) into dist/:
 #
 #   dist/dela3-vpn/                              the unpacked app folder
 #   dist/Dela3-VPN-<version>-Linux-<arch>.tar.gz  versioned release file
@@ -14,6 +14,7 @@
 #
 # Environment:
 #   APP_VERSION                 release version (default: APP_VERSION in app.py)
+#   ARCH                        amd64 or arm64 (default: this machine's processor arm64/amd64)
 #   DELA3_VPN_SIGNING_KEY       base64 Ed25519 seed (CI secret) to embed the update key
 #   DELA3_VPN_SIGNING_KEY_FILE  file holding that seed (default: ~/.config/dela3-vpn/update-signing.key when present)
 #   SKIP_GO=1                   reuse bin/dela3-core and bin/dela3-tun
@@ -31,11 +32,19 @@ if [ -z "$version" ]; then
     echo "build-linux: could not read APP_VERSION from app.py" >&2
     exit 1
 fi
-case "$(uname -m)" in
-    x86_64 | amd64) arch=amd64 ;;
-    aarch64 | arm64) arch=arm64 ;;
-    *) arch="$(uname -m)" ;;
-esac
+if [ -n "${ARCH:-}" ]; then
+    case "$ARCH" in
+        x86_64 | amd64) arch=amd64 ;;
+        aarch64 | arm64) arch=arm64 ;;
+        *) echo "build-linux: unsupported ARCH=$ARCH (use amd64 or arm64)" >&2; exit 1 ;;
+    esac
+else
+    case "$(uname -m)" in
+        x86_64 | amd64) arch=amd64 ;;
+        aarch64 | arm64) arch=arm64 ;;
+        *) arch="$(uname -m)" ;;
+    esac
+fi
 
 if [ -z "${DELA3_VPN_SIGNING_KEY:-}" ] && [ -z "${DELA3_VPN_SIGNING_KEY_FILE:-}" ] \
     && [ -f "$HOME/.config/dela3-vpn/update-signing.key" ]; then
@@ -62,8 +71,8 @@ fi
 if [ "${SKIP_GO:-0}" = "1" ]; then
     cp bin/dela3-core bin/dela3-tun "$stage/core/"
 else
-    (cd core && go build -trimpath -ldflags "$ldflags" -o "$root/$stage/core/dela3-core" ./cmd/dela3-core)
-    (cd core && go build -trimpath -ldflags "$ldflags" -o "$root/$stage/core/dela3-tun" ./cmd/dela3-tun)
+    (cd core && GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -trimpath -ldflags "$ldflags" -o "$root/$stage/core/dela3-core" ./cmd/dela3-core)
+    (cd core && GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -trimpath -ldflags "$ldflags" -o "$root/$stage/core/dela3-tun" ./cmd/dela3-tun)
 fi
 
 # ---- app files -----------------------------------------------------------

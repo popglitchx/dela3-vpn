@@ -19,14 +19,22 @@ jobs:
           cache-dependency-path: core/go.sum
       - name: Check Python syntax
         run: python3 -m py_compile app.py api.py journey.py place.py sounds.py tray.py updater.py worldmap.py
-      - name: Build
+      - name: Build amd64
         env:
+          ARCH: amd64
+          DELA3_VPN_SIGNING_KEY: ${{ secrets.DELA3_VPN_SIGNING_KEY }}
+        run: bash ./scripts/build-linux.sh
+      - name: Build arm64
+        env:
+          ARCH: arm64
           DELA3_VPN_SIGNING_KEY: ${{ secrets.DELA3_VPN_SIGNING_KEY }}
         run: bash ./scripts/build-linux.sh
       - uses: actions/upload-artifact@v4
         with:
           name: linux
-          path: dist/Dela3-VPN-*-Linux-*.tar.gz
+          path: |
+            dist/Dela3-VPN-*-Linux-*.tar.gz
+            dist/Dela3-VPN-Linux-*.tar.gz
           if-no-files-found: error
           retention-days: 3
 
@@ -53,7 +61,7 @@ jobs:
             mingw-w64-ucrt-x86_64-python-pip
             mingw-w64-ucrt-x86_64-pyinstaller
       - name: Install pystray
-        run: python -m pip install --no-cache-dir pystray
+        run: python -m pip install --no-cache-dir --break-system-packages pystray
       - name: Build
         env:
           DELA3_VPN_SIGNING_KEY: ${{ secrets.DELA3_VPN_SIGNING_KEY }}
@@ -61,7 +69,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: windows
-          path: dist/Dela3-VPN-*-Windows-x64.zip
+          path: |
+            dist/Dela3-VPN-*-Windows-x64.zip
+            dist/Dela3-VPN-Windows-x64.zip
           if-no-files-found: error
           retention-days: 3
 
@@ -90,7 +100,15 @@ jobs:
             exit 1
           fi
           cd release
-          sha256sum Dela3-VPN-*-Linux-*.tar.gz Dela3-VPN-*-Windows-x64.zip > SHA256SUMS.txt
+          for f in "Dela3-VPN-Linux-amd64.tar.gz" "Dela3-VPN-Linux-arm64.tar.gz" \
+                   "Dela3-VPN-$version-Linux-amd64.tar.gz" "Dela3-VPN-$version-Linux-arm64.tar.gz" \
+                   "Dela3-VPN-Windows-x64.zip" "Dela3-VPN-$version-Windows-x64.zip"; do
+            if [ ! -f "$f" ]; then
+              echo "::error::$f was not built; refusing to publish an incomplete release"
+              exit 1
+            fi
+          done
+          sha256sum Dela3-VPN-*-Linux-*.tar.gz Dela3-VPN-Linux-*.tar.gz Dela3-VPN-*-Windows-x64.zip Dela3-VPN-Windows-x64.zip > SHA256SUMS.txt
           printf '# Dela3 VPN version: %s\n' "$version" >> SHA256SUMS.txt
           cat SHA256SUMS.txt
           (cd ../core && go run ./tools/sign ../release/SHA256SUMS.txt)
